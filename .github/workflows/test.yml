@@ -13,6 +13,8 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet run --project desktop/Tests
       - run: dotnet publish desktop/Desktop -c Release -r win-x64 --self-contained true -o artifacts/windows
+      - name: Test pinned TLS, consent, loss and revocation
+        run: dotnet run --project desktop/WindowsTests
       - name: Start WPF and render every page
         shell: pwsh
         run: |
@@ -37,3 +39,17 @@ jobs:
         with:
           gradle-version: '8.13'
       - run: gradle -p mobile :app:testDebugUnitTest :app:assembleDebug
+      - name: Allow this disposable runner to use its Android emulator
+        run: sudo chown "$(id -un)" /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/android-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-screens
+          path: screens
+          if-no-files-found: error
