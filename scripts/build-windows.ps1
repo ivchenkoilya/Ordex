@@ -8,5 +8,6 @@ Invoke-OrdexBuildStep { dotnet run --project desktop/Tests }
 Invoke-OrdexBuildStep { dotnet publish desktop/Desktop -c Release -r win-x64 --self-contained true -o artifacts/windows -p:DebugType=None }
 Invoke-OrdexBuildStep { python scripts/notices.py }
 Invoke-OrdexBuildStep { python scripts/manifest.py }
-Invoke-OrdexBuildStep { makensis scripts/installer.nsi }
+$manifest = (Resolve-Path .\artifacts\uninstall.nsh).Path
+Invoke-OrdexBuildStep { makensis /INPUTCHARSET UTF8 "/DORDEX_MANIFEST=$manifest" scripts\installer.nsi }
 Get-FileHash artifacts/ORDEX-Desktop-Setup.exe

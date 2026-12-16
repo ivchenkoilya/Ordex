@@ -10,7 +10,8 @@ python scripts/notices.py
 if ($LASTEXITCODE -ne 0) { throw 'Notices failed' }
 python scripts/manifest.py
 if ($LASTEXITCODE -ne 0) { throw 'Manifest failed' }
-& $compiler scripts/installer.nsi
+$manifest = (Resolve-Path .\artifacts\uninstall.nsh).Path
+& $compiler /INPUTCHARSET UTF8 "/DORDEX_MANIFEST=$manifest" scripts\installer.nsi
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
 $path = Join-Path $env:LOCALAPPDATA 'Programs\Ordex\Ordex.exe'
 if (Test-Path $path) { throw 'Expected a clean runner' }

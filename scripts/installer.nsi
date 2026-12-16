@@ -27,7 +27,11 @@ Section "Uninstall"
  Delete "$SMPROGRAMS\ORDEX.lnk"
  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Ordex"
  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ORDEX"
- !include "../artifacts/uninstall.nsh"
+ !ifdef ORDEX_MANIFEST
+  !include "${ORDEX_MANIFEST}"
+ !else
+  !include "../artifacts/uninstall.nsh"
+ !endif
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"
 SectionEnd
