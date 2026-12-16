@@ -15,6 +15,7 @@ data class Viewport(val width:Float,val height:Float,val aspect:Float,val zoom:F
     }
     fun pinch(px:Float,py:Float,factor:Float,dx:Float,dy:Float):Viewport {
         val z=(zoom*factor).coerceIn(1f,5f)
+        if(z==1f)return Viewport(width,height,aspect)
         val next=copy(zoom=z)
         val mx=max(0f,(next.pictureW-width)/2)
         val my=max(0f,(next.pictureH-height)/2)

@@ -47,7 +47,7 @@ try {
         Directory.CreateSymbolicLink(P("escape"),root.FullName);
         try {Fence.Resolve(desk,"escape/ordex.db"); throw new Exception("accepted symlink");} catch(UnauthorizedAccessException) {}
     }
-    Check(Fence.Resolve(desk,"Games/large.pak")==game,"path boundary");
+    Check(Fence.Resolve(desk,"Games/large.pak")==Path.GetFullPath(game),"path boundary");
     var invite=new Invitation(); var now=DateTime.UtcNow;
     var token=invite.Issue(now);
     Check(invite.Redeem(token,now)&&!invite.Redeem(token,now),"single-use invitation");
@@ -62,4 +62,5 @@ try {
     Check(accepted==1,"concurrent replay");
     bool Allowed(string peer)=>Fence.Local(IPAddress.Parse("192.168.3.8"),IPAddress.Parse("255.255.255.0"),IPAddress.Parse(peer));
     Check(Allowed("192.168.3.21")&&!Allowed("192.168.4.3")&&!Allowed("8.8.8.8")&&!Allowed("::1"),"LAN addresses only");
-} finally { root.Delete(true); }
+    await ShareTests.Run(db,root.FullName);
+} finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); root.Delete(true); }

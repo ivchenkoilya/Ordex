@@ -13,7 +13,6 @@ global using System.Text.Json;
 global using System.Threading;
 global using System.Threading.Tasks;
 global using Microsoft.AspNetCore.Http;
-global using Forms=System.Windows.Forms;
 global using static Ordex.Json;
 namespace Ordex;
 

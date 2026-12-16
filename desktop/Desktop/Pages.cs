@@ -78,7 +78,7 @@ sealed partial class Shell
     void Indicate(string? name)
     {
         Dispatcher.Invoke(()=>{
-            badge?.Close();badge=null;
+            var old=badge;badge=null;old?.Close();
             tray.Text=name==null?"ORDEX":"ORDEX · "+name;
             if(name==null)return;
             Draw(3);

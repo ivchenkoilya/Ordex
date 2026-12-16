@@ -4,4 +4,9 @@
   <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
  </PropertyGroup>
  <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
+ <ItemGroup>
+  <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+  <Compile Include="../Desktop/Common.cs" Link="Common.cs" />
+  <Compile Include="../Desktop/FileAccessService.cs" Link="FileAccessService.cs" />
+ </ItemGroup>
 </Project>

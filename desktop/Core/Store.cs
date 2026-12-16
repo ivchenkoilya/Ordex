@@ -9,7 +9,7 @@ public sealed class Store
     public Store(string folder)
     {
         Directory.CreateDirectory(folder);
-        connection = new SqliteConnectionStringBuilder { DataSource = Path.Combine(folder,"ordex.db"), Pooling = false }.ToString();
+        connection = new SqliteConnectionStringBuilder { DataSource = Path.Combine(folder,"ordex.db"), Pooling = true }.ToString();
         Run("""
             PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS config(k TEXT PRIMARY KEY, v TEXT NOT NULL);
