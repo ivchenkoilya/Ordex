@@ -15,7 +15,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet run --project desktop/Tests
-      - run: dotnet publish desktop/Desktop -c Release -r win-x64 --self-contained true -o artifacts/windows
+      - run: dotnet publish desktop/Desktop -c Release -r win-x64 --self-contained true -o artifacts/windows -p:DebugType=None
       - name: Test pinned TLS, consent, loss and revocation
         run: dotnet run --project desktop/WindowsTests
       - name: Start WPF and render every page
@@ -28,6 +28,14 @@ jobs:
         with:
           name: Windows-screens
           path: screens
+          if-no-files-found: error
+      - name: Package and run the Windows installer on a clean runner
+        run: ./scripts/test-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ORDEX-Desktop-Setup
+          path: artifacts/ORDEX-Desktop-Setup.exe
+          compression-level: 0
           if-no-files-found: error
   android:
     runs-on: ubuntu-latest
