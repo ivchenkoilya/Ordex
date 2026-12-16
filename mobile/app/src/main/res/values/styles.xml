@@ -1,0 +1,7 @@
+<resources>
+<style name="Ordex" parent="android:style/Theme.Material.NoActionBar">
+ <item name="android:fontFamily">sans</item>
+ <item name="android:windowBackground">#0B0C10</item>
+ <item name="android:colorAccent">#456EFF</item>
+</style>
+</resources>

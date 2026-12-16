@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>net10.0-windows</TargetFramework>
+  <Version>1.0.0</Version><AssemblyName>Ordex</AssemblyName><OutputType>WinExe</OutputType>
+  <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting>
+  <Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+  <ApplicationIcon>ordex.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest>
+ </PropertyGroup>
+ <ItemGroup>
+  <ProjectReference Include="../Core/Core.csproj" />
+  <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  <PackageReference Include="QRCoder" Version="1.9.0" />
+  <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.0" />
+ </ItemGroup>
+</Project>
