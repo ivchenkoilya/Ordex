@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -114,7 +115,8 @@ sealed class Host(Store db,Func<string,bool> confirm,Action<string?> indicate)
         if(!await pairLock.WaitAsync(0)){ctx.Response.StatusCode=429;return;}
         try
         {
-            if(ctx.Request.ContentLength is null or >4096 || Active!=null) {ctx.Response.StatusCode=403;return;}
+            if(ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is {IsReadOnly:false} limits)limits.MaxRequestBodySize=4096;
+            if(ctx.Request.ContentLength is >4096 || Active!=null) {ctx.Response.StatusCode=403;return;}
             var j=await ctx.Request.ReadFromJsonAsync<JsonElement>();
             string name=new(j.Str("name").Where(c=>char.IsLetterOrDigit(c)||" -_".Contains(c)).Take(40).ToArray());
             if(name==""||!invite.Redeem(j.Str("code"),DateTime.UtcNow)) {ctx.Response.StatusCode=403;return;}

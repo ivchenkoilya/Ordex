@@ -17,9 +17,10 @@ static void Assert(bool expected,string what)
 var adapter=Adapter.All().FirstOrDefault()??throw new InvalidOperationException("Private network required.");
 var folder=Directory.CreateTempSubdirectory("ordex-ci-");
 var store=new Store(folder.FullName);
+int requests=0;
 bool approved=false;
 bool visible=false;
-var host=new Host(store,_=>approved,name=>visible=name!=null);
+var host=new Host(store,_=>{requests++;return approved;},name=>visible=name!=null);
 using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(45));
 var ct=timeout.Token;
 try {
@@ -30,9 +31,9 @@ try {
     using var client=new HttpClient(new HttpClientHandler{UseProxy=false,ServerCertificateCustomValidationCallback=(_,cert,_,_)=>Pin(cert)}){BaseAddress=root};
     Task<HttpResponseMessage> Pair(JsonElement qr)=>client.PostAsJsonAsync("/pair",new {name="CI",code=qr.GetProperty("code").GetString()},ct);
     Assert((await client.GetAsync("/read",ct)).StatusCode==HttpStatusCode.Forbidden,"unpaired read denied");
-    Assert((await Pair(invitation)).StatusCode==HttpStatusCode.Forbidden,"desktop decline");
+    Assert((await Pair(invitation)).StatusCode==HttpStatusCode.Forbidden&&requests==1,"desktop decline");
     approved=true;
-    Assert((await Pair(invitation)).StatusCode==HttpStatusCode.Forbidden,"declined invitation consumed");
+    Assert((await Pair(invitation)).StatusCode==HttpStatusCode.Forbidden&&requests==1,"declined invitation consumed");
     var second=JsonDocument.Parse(host.QR()).RootElement;
     var response=await Pair(second); response.EnsureSuccessStatusCode();
     var token=(await response.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("token").GetString()!;
