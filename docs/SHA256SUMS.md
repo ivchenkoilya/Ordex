@@ -4,5 +4,7 @@
 
 | Файл | Байт | SHA-256 |
 |---|---:|---|
-| ORDEX-Desktop-Setup.exe | 70 105 714 | 0a3aff21f904e0c036ddc7a3a6cf20477575a6320c350ca1381dc32bf2cd66d0 |
+| ORDEX-Desktop-Setup.exe | 70 015 227 | 12b2d7519befa877a07cc77d27ba26f5dbdbea1ca21691058d863cc34fa1d000 |
 | ORDEX-Mobile.apk | 26 390 931 | 1c4559684cc19062192316904c6d80d4bed7fb71a11180392f47689a4c1d43ec |
+
+[Архив с проверенным установщиком Windows](https://github.com/ivchenkoilya/Ordex/actions/runs/49790870924/artifacts/16996029298) доступен до 16 марта 2027 года по сроку хранения GitHub Actions. Для скачивания может понадобиться вход в GitHub. Хеш в таблице относится к EXE после распаковки.

@@ -6,6 +6,10 @@ ORDEX связывает личный компьютер на Windows 10/11 x64 
 
 [Установка и подключение](docs/INSTALL.md) · [Жесты](docs/GESTURES.md) · [Сборка](BUILD.md) · [Безопасность](SECURITY.md) · [Архитектура](ARCHITECTURE.md) · [Изменения](CHANGELOG.md)
 
+[Установщик Windows из проверенного запуска](https://github.com/ivchenkoilya/Ordex/actions/runs/49790870924/artifacts/16996029298) · [Результаты сборки](https://github.com/ivchenkoilya/Ordex/actions/runs/49790870924) · [SHA-256](docs/SHA256SUMS.md)
+
+В архиве GitHub находится ORDEX-Desktop-Setup.exe. Для скачивания артефакта может понадобиться вход в GitHub. Копии в Actions ограничены сроком хранения. Чтобы повторить сборку, открой Actions → ORDEX verification → Run workflow.
+
 ## Первое подключение
 
 1. Установи ORDEX-Desktop-Setup.exe на ПК и ORDEX-Mobile.apk на телефон. Для тестовых пакетов см. [контрольные суммы](docs/SHA256SUMS.md).
