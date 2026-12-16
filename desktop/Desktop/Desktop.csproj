@@ -11,7 +11,5 @@
   <FrameworkReference Include="Microsoft.AspNetCore.App" />
   <InternalsVisibleTo Include="Ordex.WindowsTests" />
   <PackageReference Include="QRCoder" Version="1.9.0" />
-  <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
-  <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.0" />
  </ItemGroup>
 </Project>

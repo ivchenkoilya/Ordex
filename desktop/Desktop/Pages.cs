@@ -182,7 +182,7 @@ sealed partial class Shell
                 string N(double? n)=>n==null?"—":n.Value.ToString("F1");
                 if(s.Cpu!=null){series.Add(s.Cpu.Value);if(series.Count>60)series.RemoveAt(0);}
                 chart.Points=new PointCollection(series.Select((v,i)=>new Point(i*canvas.ActualWidth/60,142-1.4*v)));
-                values.Text=$"CPU    {N(s.Cpu)} %   ·   {s.MHz} MHz   ·   {N(s.CpuTemp)} °C\nGPU 3D    {N(s.Gpu)} %   ·   {N(s.VramMB)} MiB   ·   {N(s.GpuTemp)} °C\nRAM    {s.UsedGB:F1} / {s.TotalGB:F1} GiB\nLAN    {N(s.NetworkKB)} KiB/s   ·   {TimeSpan.FromSeconds(s.Uptime):g}";
+                values.Text=$"CPU    {N(s.Cpu)} %   ·   {s.MHz?.ToString()??"—"} MHz   ·   {N(s.CpuTemp)} °C\nGPU 3D    {N(s.Gpu)} %   ·   {N(s.VramMB)} MiB   ·   {N(s.GpuTemp)} °C\nRAM    {s.UsedGB:F1} / {s.TotalGB:F1} GiB\nLAN    {N(s.NetworkKB)} KiB/s   ·   {TimeSpan.FromSeconds(s.Uptime):g}";
                 disks.Text=T("Свободно   ","Free   ")+string.Join("    ",s.Disks.Select(x=>{var j=JsonSerializer.SerializeToElement(x);return j.Str("name")+" "+j.GetProperty("free").GetDouble().ToString("F1")+" GiB";}))+"\n"+T("—  нет данных","—  unavailable");
             }catch(Exception e){vm.Status=e.Message;}finally{busy=false;}
         }

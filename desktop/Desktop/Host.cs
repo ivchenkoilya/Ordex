@@ -34,18 +34,18 @@ sealed class Host(Store db,Func<string,bool> confirm,Action<string?> indicate)
         if(encrypted!="")
         {
             var bytes=ProtectedData.Unprotect(Convert.FromBase64String(encrypted),null,DataProtectionScope.CurrentUser);
-            try {return X509CertificateLoader.LoadPkcs12(bytes,null,X509KeyStorageFlags.EphemeralKeySet);}
+            try {return X509CertificateLoader.LoadPkcs12(bytes,null,X509KeyStorageFlags.UserKeySet);}
             finally { CryptographicOperations.ZeroMemory(bytes); }
         }
         using var key=RSA.Create(3072);
         var req=new CertificateRequest("CN=ORDEX",key,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
         req.CertificateExtensions.Add(new X509BasicConstraintsExtension(false,false,0,true));
         req.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature|X509KeyUsageFlags.KeyEncipherment,true));
-        var identity=req.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5),DateTimeOffset.UtcNow.AddYears(3));
+        using var identity=req.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5),DateTimeOffset.UtcNow.AddYears(3));
         var raw=identity.Export(X509ContentType.Pfx);
         db.Save("identity",Convert.ToBase64String(ProtectedData.Protect(raw,null,DataProtectionScope.CurrentUser)));
-        CryptographicOperations.ZeroMemory(raw);
-        return identity;
+        try {return X509CertificateLoader.LoadPkcs12(raw,null,X509KeyStorageFlags.UserKeySet);}
+        finally {CryptographicOperations.ZeroMemory(raw);}
     }
     public string QR()
     {
@@ -57,8 +57,9 @@ sealed class Host(Store db,Func<string,bool> confirm,Action<string?> indicate)
     public async Task Start(Adapter a)
     {
         cert=Identity();
-        var builder=WebApplication.CreateSlimBuilder();
+        var builder=WebApplication.CreateSlimBuilder(new WebApplicationOptions{ContentRootPath=AppContext.BaseDirectory,Args=[]});
         builder.Logging.ClearProviders();
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")builder.Logging.AddConsole().SetMinimumLevel(LogLevel.Debug);
         builder.WebHost.ConfigureKestrel(k=>{
             k.Limits.MaxRequestBodySize=4*1024*1024;
             k.Limits.MaxConcurrentConnections=24;

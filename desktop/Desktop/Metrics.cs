@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
 namespace Ordex;
 
 sealed record Sample(double? Cpu,int? MHz,double UsedGB,double TotalGB,double? Gpu,double? VramMB,
@@ -37,12 +36,12 @@ sealed class Metrics
             foreach(var d in DriveInfo.GetDrives().Where(d=>d.DriveType==DriveType.Fixed))
                 try{if(d.IsReady)disks.Add(new{name=d.Name,free=d.AvailableFreeSpace/1073741824d});}catch(IOException){}
             if(lastGpu<0||now-lastGpu>=3000){
-                lastGpu=now;
+                bool firstGpu=lastGpu<0;lastGpu=now;
                 try {
                     var names=new PerformanceCounterCategory("GPU Engine").GetInstanceNames().Where(n=>n.EndsWith("engtype_3D")).ToHashSet();
                     foreach(var old in engines.Keys.Except(names).ToArray()){engines[old].Dispose();engines.Remove(old);}
                     foreach(var n in names)if(!engines.ContainsKey(n))engines[n]=new("GPU Engine","Utilization Percentage",n,true);
-                    gpu=engines.Count==0?null:Math.Min(100,engines.Values.Sum(x=>x.NextValue()));
+                    gpu=engines.Count==0||firstGpu?null:Math.Min(100,engines.Values.Sum(x=>x.NextValue()));
                 }catch(Exception){gpu=null;}
                 try {
                     var instance=new PerformanceCounterCategory("GPU Adapter Memory").GetInstanceNames().First();
@@ -50,8 +49,9 @@ sealed class Metrics
                     vm=vram.NextValue()/1048576d;
                 }catch(Exception){vm=null;}
             }
-            return new(cpu,Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0","~MHz",null) as int?,
-                (mem.total-mem.free)/1073741824d,mem.total/1073741824d,gpu,vm,null,null,speed,now/1000,disks.ToArray());
+            var temp=Sensors.Read();
+            return new(cpu,Sensors.Clock(),
+                (mem.total-mem.free)/1073741824d,mem.total/1073741824d,gpu,vm,temp.Cpu,temp.Gpu,speed,now/1000,disks.ToArray());
         }
     }
 }
