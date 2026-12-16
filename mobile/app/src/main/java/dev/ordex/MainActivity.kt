@@ -223,10 +223,11 @@ val colors @Composable get()=MaterialTheme.colorScheme
             }
         }else{
             Heading(vm.pc!!.name)
-            Note(vm.pc!!.ip+"     /     "+vm.latency.coerceAtLeast(0)+" ms")
+            Note(vm.pc!!.ip+"     /     "+(if(vm.latency<0)"—" else vm.latency.toString()+" ms"))
             if(vm.has(1))VideoPanel(true,false,Modifier.fillMaxWidth().aspectRatio(16f/9).clip(Shape))
             if(vm.has(1)||vm.has(2))Act(t("Управлять компьютером","Control computer"),true,Modifier.fillMaxWidth()){vm.tab=1}
             if(vm.has(32))Actions()
+            if(vm.has(1)&&!vm.has(2))Note(t("Включён только просмотр экрана. Для управления разреши «Ввод» на ПК в разделе «Устройства».","Screen is view only. Enable Input under Devices on the PC to control it."))
             Panel{
                 Caption(t("Рабочий стол","Desktop"))
                 val st=vm.stats

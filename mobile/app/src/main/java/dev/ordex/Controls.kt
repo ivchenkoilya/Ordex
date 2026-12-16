@@ -13,6 +13,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.*
+import androidx.compose.ui.focus.*
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
@@ -134,12 +135,14 @@ private fun capture(vm:Controller,bitmap:Bitmap){
 @Composable fun KeyPanel(close:()->Unit){
     val vm=Current.current
     var text by remember{mutableStateOf("")}
+    val focus=remember{FocusRequester()}
+    LaunchedEffect(Unit){focus.requestFocus()}
     val shortcuts=listOf("Ctrl+C","Ctrl+V","Ctrl+Z","Ctrl+A","Alt+Tab","Alt+F4","Win+D","Win+E","Win+L")
     val extra=pref("shortcuts").lines().filter{it.contains("|")}
     DisposableEffect(Unit){onDispose{vm.reset()}}
     Column(Modifier.background(colors.surface).padding(5.dp).heightIn(max=190.dp).verticalScroll(rememberScrollState())){
         Row(verticalAlignment=Alignment.CenterVertically){
-            OutlinedTextField(text,{text=it},Modifier.weight(1f),placeholder={Text(t("Текст Unicode","Unicode text"))},maxLines=3)
+            OutlinedTextField(text,{text=it},Modifier.weight(1f).focusRequester(focus),placeholder={Text(t("Текст Unicode","Unicode text"))},maxLines=3)
             Act("↗",true){if(text.isNotEmpty()){vm.type(text);text=""}}
             Act("×",onClick=close)
         }

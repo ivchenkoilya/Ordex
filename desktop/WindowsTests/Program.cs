@@ -64,6 +64,29 @@ try {
     await Hello(socket);
     client.DefaultRequestHeaders.Authorization=new("Bearer",token);
     Assert((await client.GetAsync("/read",ct)).StatusCode==HttpStatusCode.Forbidden,"files denied to view-only device");
+    if(Input.Interactive())
+    {
+        var ping=Encoding.UTF8.GetBytes("""{"op":"ping","stamp":739}""");
+        await socket.SendAsync(ping,WebSocketMessageType.Text,true,ct);
+        var inbox=new byte[2048];
+        var pong=await socket.ReceiveAsync(new ArraySegment<byte>(inbox),ct);
+        Assert(JsonDocument.Parse(inbox.AsMemory(0,pong.Count)).RootElement.GetProperty("stamp").GetInt32()==739,"heartbeat on active desktop");
+        using var display=new ClientWebSocket();
+        display.Options.Proxy=null;
+        display.Options.RemoteCertificateValidationCallback=(_,cert,_,_)=>Pin(cert);
+        display.Options.SetRequestHeader("Authorization","Bearer "+token);
+        await display.ConnectAsync(new Uri($"wss://{adapter.Address}:45921/screen?height=480&fps=15"),ct);
+        var header=await display.ReceiveAsync(new ArraySegment<byte>(inbox),ct);
+        Assert(JsonDocument.Parse(inbox.AsMemory(0,header.Count)).RootElement.GetProperty("codec").GetString()=="jpeg","negotiated JPEG");
+        byte[] raw=new byte[4*1024*1024];
+        int used=0; WebSocketReceiveResult result;
+        do{
+            result=await display.ReceiveAsync(new ArraySegment<byte>(raw,used,raw.Length-used),ct);
+            used+=result.Count;
+        }while(!result.EndOfMessage);
+        Assert(used>4&&raw[0]==255&&raw[1]==216&&raw[used-2]==255&&raw[used-1]==217,"complete JPEG frame over pinned WSS");
+        display.Abort();
+    }else Console.WriteLine("SKIP  runner has no interactive desktop, no image capture");
     socket.Abort();
     while(host.Active!=null)await Task.Delay(50,ct);
     Assert(!visible,"indicator cleared after loss");

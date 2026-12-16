@@ -158,6 +158,20 @@ class Controller(val app:Application):AndroidViewModel(app){
         press.forEach{key(it,true)};press.asReversed().forEach{key(it,false)}
     }
     fun reset(){held.clear();send("release")}
-    fun type(text:String){text.chunked(4000).forEach{send("text","text" to it)}}
+    fun type(text:String){
+        val id=serial
+        viewModelScope.launch {
+            var start=0
+            while(start<text.length&&serial==id&&has(2)){
+                var end=minOf(start+4000,text.length)
+                if(end<text.length&&text[end-1].isHighSurrogate())end--
+                while(serial==id&&(socket?.queueSize()?:0)>131072)delay(20)
+                if(id!=serial)return@launch
+                send("text","text" to text.substring(start,end))
+                start=end
+                delay(10)
+            }
+        }
+    }
     fun action(value:String,confirmed:Boolean=false,index:Int=0)=send("action","action" to value,"confirmed" to confirmed,"index" to index)
 }
